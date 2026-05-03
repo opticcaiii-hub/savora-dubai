@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Savora Dubai — AI Concierge</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+body{
+  background:#0c1317;
+  font-family:'DM Sans',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:0;
+  color:#e9edef;
+}
+
+/* ── SHELL ── */
+.wa-shell{
+  width:100%;max-width:420px;height:100vh;max-height:850px;
+  display:flex;flex-direction:column;
+  background:#111b21;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+
+/* Header */
+.wa-header{
+  background:#202c33;
+  padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+  border-bottom:0.5px solid rgba(255,255,255,0.06);
+  z-index:10;
+}
+.wa-back{color:#aebac1;font-size:22px;cursor:pointer;padding:2px 6px 2px 0;transition:.15s}
+.wa-back:hover{color:#fff}
+.wa-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,#c0392b,#8e1a10);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:600;color:#fff;flex-shrink:0;
+}
+.wa-info{flex:1;min-width:0}
+.wa-name{font-size:15px;font-weight:500;color:#e9edef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-status{font-size:12px;color:#8696a0;margin-top:1px;display:flex;align-items:center;gap:4px}
+.status-dot{width:7px;height:7px;background:#25d366;border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.wa-icons{display:flex;gap:18px;color:#aebac1;font-size:18px}
+.wa-icon{cursor:pointer;opacity:.85;transition:.15s}
+.wa-icon:hover{opacity:1;color:#fff}
+
+/* Chat background */
+.wa-bg{
+  flex:1;overflow-y:auto;
+  padding:10px 10px 6px;
+  display:flex;flex-direction:column;gap:3px;
+  background:#0b141a;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext y='40' font-size='28' opacity='0.025' fill='%23ffffff'%3E🍽%3C/text%3E%3C/svg%3E");
+  scroll-behavior:smooth;
+}
+.wa-bg::-webkit-scrollbar{width:3px}
+.wa-bg::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+
+.date-divider{text-align:center;margin:8px 0}
+.date-divider span{
+  background:#182229;color:#8696a0;font-size:11.5px;
+  padding:4px 12px;border-radius:7px;
+}
+
+/* Bubbles */
+.msg-row{display:flex;flex-direction:column;margin-bottom:2px;animation:msgup .25s ease}
+.msg-row.bot{align-items:flex-start}
+.msg-row.user{align-items:flex-end}
+@keyframes msgup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.bubble-wrap{position:relative;display:inline-block;max-width:85%}
+.bubble{
+  padding:7px 10px 18px;
+  border-radius:8px;position:relative;
+  font-size:13.5px;line-height:1.55;
+  word-break:break-word;
+  white-space:pre-wrap;
+}
+.bot .bubble{
+  background:#202c33;color:#e9edef;
+  border-top-left-radius:0;
+  margin-left:2px;
+}
+.user .bubble{
+  background:#005c4b;color:#e9edef;
+  border-top-right-radius:0;
+}
+.bubble-tail-bot{
+  position:absolute;top:0;left:-6px;
+  width:0;height:0;
+  border-top:7px solid #202c33;
+  border-left:7px solid transparent;
+}
+.bubble-tail-user{
+  position:absolute;top:0;right:-6px;
+  width:0;height:0;
+  border-top:7px solid #005c4b;
+  border-right:7px solid transparent;
+}
+.bubble-time{
+  position:absolute;bottom:4px;right:8px;
+  font-size:10px;color:#8696a0;
+  display:flex;align-items:center;gap:3px;
+}
+.user .bubble-time{color:rgba(233,237,239,.7)}
+.tick{color:#53bdeb;font-size:11px}
+
+/* Rich cards inside bubbles */
+.rich-card{
+  background:rgba(0,0,0,.15);
+  border-radius:6px;
+  margin:6px 0 2px;
+  overflow:hidden;
+  border:0.5px solid rgba(255,255,255,0.06);
+}
+.rich-card-header{
+  background:linear-gradient(90deg,#c0392b,#8e1a10);
+  padding:8px 10px;
+  font-size:12px;font-weight:600;
+}
+.rich-card-body{padding:8px 10px;font-size:12.5px;line-height:1.6}
+.rich-card-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid rgba(255,255,255,0.05)}
+.rich-card-row:last-child{border:none}
+.rich-card-total{font-weight:600;color:#25d366;margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.1)}
+
+/* Chips */
+.chips{
+  display:flex;flex-wrap:wrap;gap:5px;
+  margin:4px 0 2px 0;
+  max-width:88%;
+}
+.chip{
+  background:rgba(0,92,75,0.25);
+  border:1px solid #128c7e;
+  color:#25d366;
+  padding:6px 14px;border-radius:18px;
+  font-size:12px;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+  font-family:'DM Sans',sans-serif;
+}
+.chip:hover{background:rgba(37,211,102,0.15);transform:translateY(-1px)}
+.chip:active{transform:scale(.96)}
+
+/* Typing */
+.typing-row{display:flex;align-items:flex-start;margin-left:2px}
+.typing-bubble{
+  background:#202c33;padding:10px 14px;
+  border-radius:8px;border-top-left-radius:0;
+  display:flex;gap:4px;align-items:center;
+}
+.typing-bubble span{
+  width:7px;height:7px;background:#8696a0;border-radius:50%;
+  animation:bounce 1.2s infinite;
+}
+.typing-bubble span:nth-child(2){animation-delay:.2s}
+.typing-bubble span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* Input bar */
+.wa-input-bar{
+  background:#202c33;
+  padding:8px 10px;
+  display:flex;align-items:center;gap:8px;
+  flex-shrink:0;
+}
+.wa-input-wrap{
+  flex:1;background:#2a3942;border-radius:22px;
+  display:flex;align-items:center;padding:6px 14px;gap:8px;
+  transition:box-shadow .2s;
+}
+.wa-input-wrap:focus-within{box-shadow:0 0 0 1px rgba(37,211,102,.3)}
+.wa-emoji-btn{color:#8696a0;font-size:20px;cursor:pointer;flex-shrink:0;transition:.15s}
+.wa-emoji-btn:hover{color:#fff}
+#wa-inp{
+  flex:1;background:none;border:none;outline:none;
+  font-size:14px;color:#e9edef;font-family:'DM Sans',sans-serif;
+}
+#wa-inp::placeholder{color:#8696a0}
+.wa-attach{color:#8696a0;font-size:18px;cursor:pointer;flex-shrink:0;transition:.15s}
+.wa-attach:hover{color:#fff}
+.wa-mic{
+  width:46px;height:46px;background:#00a884;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:all .15s;border:none;
+}
+.wa-mic:hover{background:#06cf9c;transform:scale(1.05)}
+.wa-mic svg{width:20px;height:20px;fill:#fff}
+
+/* ── MENU OVERLAY ── */
+.menu-overlay{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:#0b141a;
+  z-index:100;
+  display:flex;flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+.menu-overlay.open{transform:translateY(0)}
+
+.menu-top-bar{
+  background:#c0392b;
+  padding:12px 16px;
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+}
+.menu-close{
+  color:#fff;font-size:22px;cursor:pointer;
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;transition:background .15s;
+}
+.menu-close:hover{background:rgba(255,255,255,0.2)}
+.menu-top-title{color:#fff;font-size:16px;font-weight:500;flex:1}
+.menu-top-sub{color:rgba(255,255,255,0.7);font-size:11px}
+
+.menu-hero{
+  background:linear-gradient(180deg,#c0392b 0%,#1a0a08 100%);
+  padding:24px 20px 20px;
+  flex-shrink:0;text-align:center;
+}
+.menu-logo{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:600;color:#fff;margin:0 auto 10px;
+}
+.menu-resto-name{font-size:22px;font-weight:600;color:#fff}
+.menu-tagline{font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px;font-style:italic}
+.menu-history{
+  font-size:11.5px;color:rgba(255,255,255,0.6);
+  margin-top:10px;line-height:1.6;padding:0 10px;
+}
+.menu-badges{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mbadge{
+  background:rgba(255,255,255,0.15);border:0.5px solid rgba(255,255,255,0.3);
+  color:#fff;font-size:10px;padding:3px 10px;border-radius:20px;
+}
+
+.menu-tabs{
+  display:flex;gap:0;overflow-x:auto;flex-shrink:0;
+  background:#182229;border-bottom:0.5px solid rgba(255,255,255,0.06);
+  scrollbar-width:none;
+}
+.menu-tabs::-webkit-scrollbar{display:none}
+.mtab{
+  padding:10px 14px;font-size:12px;color:#8696a0;
+  cursor:pointer;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:all .2s;
+  flex-shrink:0;
+}
+.mtab.active{color:#25d366;border-bottom-color:#25d366}
+
+.menu-body{flex:1;overflow-y:auto;padding:0 0 20px}
+.menu-body::-webkit-scrollbar{width:3px}
+.menu-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px}
+
+.menu-section{display:none;padding:0 14px}
+.menu-section.visible{display:block}
+
+.section-header{
+  padding:14px 0 8px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:0.5px solid rgba(255,255,255,0.06);
+  margin-bottom:2px;
+}
+.section-emoji{font-size:18px}
+.section-title{font-size:15px;font-weight:500;color:#e9edef}
+.section-count{font-size:11px;color:#8696a0;margin-left:auto}
+
+.mitem{
+  display:flex;gap:10px;padding:10px 0;
+  border-bottom:0.5px solid rgba(255,255,255,0.04);
+  align-items:flex-start;
+}
+.mitem:last-child{border-bottom:none}
+.mitem-emoji{font-size:24px;flex-shrink:0;width:36px;text-align:center;margin-top:2px}
+.mitem-info{flex:1}
+.mitem-name{font-size:13.5px;font-weight:500;color:#e9edef}
+.mitem-desc{font-size:11.5px;color:#8696a0;margin-top:2px;line-height:1.5}
+.mitem-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.mtag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.mtag.spicy{background:rgba(192,57,43,0.2);color:#e74c3c}
+.mtag.veg{background:rgba(37,211,102,0.15);color:#25d366}
+.mtag.popular{background:rgba(255,193,7,0.15);color:#ffc107}
+.mtag.new{background:rgba(0,122,255,0.15);color:#64b5f6}
+.mitem-price{font-size:14px;font-weight:500;color:#25d366;flex-shrink:0;margin-top:2px}
+
+/* Cart FAB */
+.cart-fab{
+  position:absolute;bottom:70px;right:14px;
+  width:52px;height:52px;border-radius:50%;
+  background:#00a884;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;cursor:pointer;z-index:50;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+  transition:transform .2s,background .2s;
+  border:2px solid rgba(255,255,255,0.1);
+}
+.cart-fab:hover{transform:scale(1.08);background:#06cf9c}
+.cart-badge{
+  position:absolute;top:-2px;right:-2px;
+  background:#c0392b;color:#fff;font-size:10px;font-weight:600;
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #111b21;
+}
+
+/* Cart Panel */
+.cart-panel{
+  position:absolute;bottom:0;left:0;right:0;
+  background:#202c33;
+  border-radius:16px 16px 0 0;
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  z-index:90;max-height:60%;
+  display:flex;flex-direction:column;
+}
+.cart-panel.open{transform:translateY(0)}
+.cart-panel-header{
+  padding:14px 16px;border-bottom:0.5px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cart-panel-title{font-weight:600;font-size:15px}
+.cart-panel-close{font-size:20px;color:#aebac1;cursor:pointer}
+.cart-panel-body{flex:1;overflow-y:auto;padding:10px 16px}
+.cart-empty{text-align:center;color:#8696a0;padding:20px;font-size:13px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid rgba(255,255,255,0.04)}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:13px;color:#e9edef}
+.cart-item-price{font-size:12px;color:#25d366;margin-top:2px}
+.cart-item-qty{display:flex;align-items:center;gap:8px;margin-left:10px}
+.qty-btn{width:24px;height:24px;border-radius:50%;border:none;background:#2a3942;color:#e9edef;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{background:#374a53}
+.cart-panel-footer{padding:12px 16px;border-top:0.5px solid rgba(255,255,255,0.06)}
+.cart-total{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px}
+.cart-total span:last-child{font-weight:600;color:#25d366;font-size:16px}
+.checkout-btn{
+  width:100%;padding:12px;background:#00a884;color:#fff;border:none;border-radius:24px;
+  font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:background .15s;
+}
+.checkout-btn:hover{background:#06cf9c}
+.checkout-btn:disabled{background:#2a3942;color:#8696a0;cursor:not-allowed}
+
+/* Overlay backdrop */
+.backdrop{
+  position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.backdrop.show{opacity:1;pointer-events:auto}
+
+/* Toast */
+.toast{
+  position:absolute;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);
+  background:#202c33;color:#e9edef;padding:8px 16px;border-radius:20px;font-size:12px;
+  border:0.5px solid rgba(255,255,255,0.08);z-index:200;opacity:0;pointer-events:none;transition:all .3s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="wa-shell">
+
+  <!-- Header -->
+  <div class="wa-header">
+    <div class="wa-back">‹</div>
+    <div class="wa-avatar">S</div>
+    <div class="wa-info">
+      <div class="wa-name">Savora Dubai 🍽</div>
+      <div class="wa-status"><span class="status-dot"></span> Online — AI Concierge</div>
+    </div>
+    <div class="wa-icons">
+      <span class="wa-icon" onclick="resetChat()" title="New chat">🔄</span>
+      <span class="wa-icon">⋮</span>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="wa-bg" id="chat">
+    <div class="date-divider"><span>Today</span></div>
+  </div>
+
+  <!-- Input -->
+  <div class="wa-input-bar">
+    <div class="wa-input-wrap">
+      <span class="wa-emoji-btn">😊</span>
+      <input id="wa-inp" type="text" placeholder="Message" autocomplete="off" inputmode="text">
+      <span class="wa-attach">📎</span>
+    </div>
+    <button class="wa-mic" id="sendbtn" onclick="send()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+  <!-- Cart FAB -->
+  <div class="cart-fab" id="cartFab" onclick="toggleCart()" style="display:none">
+    🛒
+    <div class="cart-badge" id="cartBadge">0</div>
+  </div>
+
+  <!-- Cart Panel -->
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-panel-header">
+      <div class="cart-panel-title">Your Order</div>
+      <div class="cart-panel-close" onclick="toggleCart()">✕</div>
+    </div>
+    <div class="cart-panel-body" id="cartBody">
+      <div class="cart-empty">Your cart is empty</div>
+    </div>
+    <div class="cart-panel-footer">
+      <div class="cart-total"><span>Total</span><span id="cartTotal">AED 0</span></div>
+      <button class="checkout-btn" id="checkoutBtn" onclick="checkout()" disabled>Place Order</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop" onclick="toggleCart()"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MENU OVERLAY -->
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-top-bar">
+      <div class="menu-close" onclick="closeMenu()">✕</div>
+      <div>
+        <div class="menu-top-title">Savora Dubai Menu</div>
+        <div class="menu-top-sub">Tap category • Tap item to add to cart</div>
+      </div>
+    </div>
+
+    <div class="menu-hero">
+      <div class="menu-logo">S</div>
+      <div class="menu-resto-name">SAVORA DUBAI</div>
+      <div class="menu-tagline">"Where Every Culture Finds Its Flavour"</div>
+      <div class="menu-history">
+        Founded in 2018 in the heart of Downtown Dubai, Savora was born from a single vision: to bring the world's finest cuisines under one roof. Our chefs trained across Italy, Turkey, India, and China bring authentic flavours to your table — every single night.
+      </div>
+      <div class="menu-badges">
+        <span class="mbadge">✅ 100% Halal</span>
+        <span class="mbadge">🏆 Best Restaurant Dubai 2023</span>
+        <span class="mbadge">🌍 6 World Cuisines</span>
+        <span class="mbadge">📍 Downtown Dubai</span>
+      </div>
+    </div>
+
+    <div class="menu-tabs" id="menuTabs">
+      <div class="mtab active" onclick="showSection('italian',this)">🍝 Italian</div>
+      <div class="mtab" onclick="showSection('turkish',this)">🥙 Turkish</div>
+      <div class="mtab" onclick="showSection('desi',this)">🍛 Desi</div>
+      <div class="mtab" onclick="showSection('chinese',this)">🥢 Chinese</div>
+      <div class="mtab" onclick="showSection('pizza',this)">🍕 Pizza</div>
+      <div class="mtab" onclick="showSection('steak',this)">🥩 Steaks</div>
+      <div class="mtab" onclick="showSection('dessert',this)">🍰 Desserts</div>
+      <div class="mtab" onclick="showSection('drinks',this)">🥤 Drinks</div>
+    </div>
+
+    <div class="menu-body" id="menuBody">
+      <!-- Italian -->
+      <div class="menu-section visible" id="sec-italian"></div>
+      <div class="menu-section" id="sec-turkish"></div>
+      <div class="menu-section" id="sec-desi"></div>
+      <div class="menu-section" id="sec-chinese"></div>
+      <div class="menu-section" id="sec-pizza"></div>
+      <div class="menu-section" id="sec-steak"></div>
+      <div class="menu-section" id="sec-dessert"></div>
+      <div class="menu-section" id="sec-drinks"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ─────────────── DATA ─────────────── */
+const MENU_DB = {
+  italian: [
+    {id:'i1',name:'Spaghetti Carbonara',desc:'Guanciale, egg yolk, pecorino romano, black pepper',price:82,emoji:'🍝',tags:['popular']},
+    {id:'i2',name:'Tagliatelle al Truffle',desc:'Fresh pasta, black truffle, parmesan, butter sauce',price:128,emoji:'🦞',tags:['new']},
+    {id:'i3',name:'Osso Buco Milanese',desc:'Braised veal shank, gremolata, saffron risotto',price:165,emoji:'🍖',tags:['popular']},
+    {id:'i4',name:'Burrata Caprese',desc:'Fresh burrata, heirloom tomatoes, basil oil, sea salt',price:72,emoji:'🥗',tags:['veg']},
+    {id:'i5',name:'Risotto ai Funghi',desc:'Wild mushroom, arborio rice, white wine, parmesan',price:88,emoji:'🍛',tags:['veg']},
+    {id:'i6',name:'Branzino al Forno',desc:'Whole sea bass, lemon, capers, cherry tomatoes',price:145,emoji:'🐟',tags:[]},
+    {id:'i7',name:'Saltimbocca alla Romana',desc:'Veal cutlet, sage, prosciutto, white wine sauce',price:138,emoji:'🥩',tags:[]},
+    {id:'i8',name:'Focaccia al Rosmarino',desc:'House-baked, rosemary, sea salt, olive oil',price:28,emoji:'🍞',tags:['veg']},
+  ],
+  turkish: [
+    {id:'t1',name:'Iskender Kebab',desc:'Doner meat over pide bread, tomato sauce, butter, yogurt',price:95,emoji:'🥙',tags:['popular']},
+    {id:'t2',name:'Mixed Grill Platter',desc:'Adana, shish, chicken kebab, rice, grilled vegetables',price:175,emoji:'🍢',tags:['popular']},
+    {id:'t3',name:'Lamb Tandir',desc:'Slow-roasted whole lamb shoulder, 12 hours, served with lavash',price:220,emoji:'🫕',tags:['new']},
+    {id:'t4',name:'Meze Platter',desc:'Hummus, muhammara, haydari, dolma, ezme — 6 items',price:68,emoji:'🥗',tags:['veg']},
+    {id:'t5',name:'Kuzu Güveç',desc:'Lamb stew, vegetables, clay pot, Turkish spices',price:118,emoji:'🍲',tags:[]},
+    {id:'t6',name:'Falafel & Pide',desc:'Crispy chickpea falafel, Turkish flatbread, tahini',price:52,emoji:'🧆',tags:['veg']},
+    {id:'t7',name:'Tavuk Shish',desc:'Marinated chicken, charcoal grill, bulgur pilav',price:85,emoji:'🍗',tags:[]},
+    {id:'t8',name:'Lahmacun (4 pcs)',desc:'Thin Turkish pizza, minced lamb, herbs, lemon',price:48,emoji:'🫙',tags:[]},
+  ],
+  desi: [
+    {id:'d1',name:'Butter Chicken',desc:'Slow-cooked, rich tomato-cream masala, naan included',price:82,emoji:'🍗',tags:['popular']},
+    {id:'d2',name:'Lamb Biryani',desc:'Dum-cooked, saffron basmati, caramelised onion, raita',price:95,emoji:'🍚',tags:['popular']},
+    {id:'d3',name:'Chicken Karahi',desc:'Tomato-ginger base, green chili, fresh coriander, tawa bread',price:92,emoji:'🫕',tags:['spicy']},
+    {id:'d4',name:'Seekh Kebab Platter',desc:'Charcoal-grilled minced lamb, mint chutney, onion salad',price:88,emoji:'🍢',tags:[]},
+    {id:'d5',name:'Dal Makhani',desc:'Black lentils slow-cooked overnight, cream, tadka butter',price:55,emoji:'🫘',tags:['veg']},
+    {id:'d6',name:'Nihari',desc:'Slow-braised beef shank, ginger, green chili, naan',price:98,emoji:'🥘',tags:['spicy','popular']},
+    {id:'d7',name:'Prawn Masala',desc:'Jumbo prawns, coastal masala, coconut, curry leaves',price:115,emoji:'🍤',tags:[]},
+    {id:'d8',name:'Bread Basket',desc:'Garlic naan, tandoori roti, paratha — 6 pieces',price:32,emoji:'🫓',tags:['veg']},
+    {id:'d9',name:'Dahi Puri',desc:'Crispy puris, yogurt, tamarind, chaat masala',price:38,emoji:'🥗',tags:['veg']},
+    {id:'d10',name:'Chicken Tikka',desc:'Marinated in yogurt & spices, tandoor-grilled, raita',price:78,emoji:'🍗',tags:[]},
+  ],
+  chinese: [
+    {id:'c1',name:'Peking Duck',desc:'Half duck, pancakes, hoisin sauce, cucumber, spring onion',price:165,emoji:'🦆',tags:['popular']},
+    {id:'c2',name:'Dim Sum Basket',desc:'Steamed pork & prawn, har gow, siu mai — 8 pieces',price:58,emoji:'🥟',tags:[]},
+    {id:'c3',name:'Beef Chow Mein',desc:'Wok-tossed noodles, bean sprouts, oyster sauce, sesame',price:68,emoji:'🍜',tags:['popular']},
+    {id:'c4',name:'Kung Pao Chicken',desc:'Wok-tossed, peanuts, dried chili, Sichuan pepper',price:72,emoji:'🌶',tags:['spicy']},
+    {id:'c5',name:'Salt & Pepper Prawns',desc:'Tiger prawns, crispy batter, chili, garlic, spring onion',price:95,emoji:'🍤',tags:[]},
+    {id:'c6',name:'Mapo Tofu',desc:'Silken tofu, spicy bean paste, minced meat, Sichuan oil',price:55,emoji:'🥬',tags:['spicy','veg']},
+    {id:'c7',name:'Yang Zhou Fried Rice',desc:'Egg fried rice, prawns, BBQ pork, vegetables',price:52,emoji:'🍚',tags:[]},
+    {id:'c8',name:'Mongolian Beef',desc:'Tender beef strips, hoisin, ginger, spring onion',price:88,emoji:'🥩',tags:['new']},
+  ],
+  pizza: [
+    {id:'p1',name:'Margherita',desc:'San Marzano tomato, buffalo mozzarella, fresh basil',price:55,emoji:'🍕',tags:['veg']},
+    {id:'p2',name:'Pepperoni Feast',desc:'Double beef pepperoni, mozzarella, oregano, chili flakes',price:68,emoji:'🍕',tags:['popular']},
+    {id:'p3',name:'Truffle Mushroom',desc:'Black truffle oil, wild mushroom, parmesan, arugula',price:85,emoji:'🍕',tags:['veg','popular']},
+    {id:'p4',name:'BBQ Chicken',desc:'Smoky BBQ base, grilled chicken, red onion, jalapeño',price:72,emoji:'🍕',tags:[]},
+    {id:'p5',name:'Four Cheese',desc:'Mozzarella, cheddar, gorgonzola, parmesan, honey drizzle',price:78,emoji:'🍕',tags:['veg']},
+    {id:'p6',name:'Seafood Royale',desc:'Prawns, calamari, mussels, tomato base, garlic',price:95,emoji:'🍕',tags:[]},
+    {id:'p7',name:'Turkish Pide Pizza',desc:'Ground lamb, tomato, green pepper, egg on top',price:72,emoji:'🍕',tags:['new']},
+  ],
+  steak: [
+    {id:'s1',name:'Ribeye 300g',desc:'US Prime, charcoal grill, fries, chimichurri, grilled tomato',price:195,emoji:'🥩',tags:['popular']},
+    {id:'s2',name:'Wagyu Tenderloin 250g',desc:'Australian wagyu MB5+, truffle butter, asparagus, potato gratin',price:285,emoji:'🥩',tags:['new']},
+    {id:'s3',name:'NY Strip 280g',desc:'Dry-aged 21 days, garlic mash, mushroom sauce, red wine jus',price:210,emoji:'🥩',tags:[]},
+    {id:'s4',name:'Lamb Rack (3 cutlets)',desc:'Herb-crusted, mint jus, roasted root vegetables',price:185,emoji:'🍖',tags:['popular']},
+    {id:'s5',name:'Grilled Chicken Supreme',desc:'Free-range, lemon herb, seasonal vegetables, mash',price:115,emoji:'🍗',tags:[]},
+    {id:'s6',name:'Grilled Salmon Steak',desc:'Atlantic salmon, dill butter, capers, baby potatoes',price:145,emoji:'🐟',tags:[]},
+  ],
+  dessert: [
+    {id:'de1',name:'Kunafa',desc:'Traditional Arabic, shredded pastry, sweet cheese, rose syrup',price:45,emoji:'🍮',tags:['popular']},
+    {id:'de2',name:'Tiramisu',desc:'Classic Italian, mascarpone, espresso, cocoa',price:48,emoji:'🍰',tags:['popular']},
+    {id:'de3',name:'Chocolate Lava Cake',desc:'Warm Belgian chocolate, molten centre, vanilla ice cream',price:52,emoji:'🍫',tags:['popular']},
+    {id:'de4',name:'Baklava Platter',desc:'Mixed Turkish baklava, pistachio, honey, 6 pieces',price:42,emoji:'🍮',tags:['veg']},
+    {id:'de5',name:'Mango Kulfi',desc:'Indian frozen dessert, alphonso mango, cardamom, pistachio',price:38,emoji:'🍨',tags:['veg']},
+    {id:'de6',name:'Crème Brûlée',desc:'Vanilla bean custard, caramelised sugar crust',price:45,emoji:'🍮',tags:['veg']},
+    {id:'de7',name:'Gulab Jamun',desc:'Soft milk dumplings, rose syrup, cardamom, served warm',price:35,emoji:'🍦',tags:['veg']},
+    {id:'de8',name:'Lotus Cheesecake',desc:'Biscoff base, cream cheese, caramel drizzle, lotus crumble',price:55,emoji:'🧁',tags:['new']},
+    {id:'de9',name:'Umm Ali',desc:'Egyptian bread pudding, cream, nuts, raisins, baked golden',price:42,emoji:'🍧',tags:[]},
+    {id:'de10',name:'Mochi Ice Cream (3 pcs)',desc:'Japanese rice cake, matcha, strawberry & mango filling',price:48,emoji:'🍡',tags:[]},
+  ],
+  drinks: [
+    {id:'dr1',name:'Fresh Juices',desc:'Mango, orange, watermelon, pomegranate, mixed berry',price:28,emoji:'🥭',tags:['veg']},
+    {id:'dr2',name:'Lemonade (Limonata)',desc:'Turkish style, fresh lemon, mint, sparkling water',price:25,emoji:'🍋',tags:['popular']},
+    {id:'dr3',name:'Mocktails',desc:'Virgin mojito, passion cooler, lychee spritz, blue lagoon',price:38,emoji:'🧃',tags:[]},
+    {id:'dr4',name:'Arabic Coffee',desc:'Cardamom qahwa, served with dates',price:22,emoji:'☕',tags:['popular']},
+    {id:'dr5',name:'Turkish Coffee',desc:'Traditional copper pot, medium roast, served with lokum',price:22,emoji:'☕',tags:[]},
+    {id:'dr6',name:'Specialty Teas',desc:'Karak chai, mint tea, jasmine green, chamomile, hibiscus',price:20,emoji:'🍵',tags:[]},
+    {id:'dr7',name:'Desi Lassi',desc:'Sweet or salted, mango lassi, rose lassi',price:28,emoji:'🥛',tags:[]},
+    {id:'dr8',name:'Milkshakes',desc:'Chocolate, vanilla, strawberry, lotus, Nutella',price:38,emoji:'🧋',tags:['popular']},
+    {id:'dr9',name:'Matcha Latte',desc:'Japanese ceremonial grade matcha, oat or whole milk',price:32,emoji:'🍵',tags:['new']},
+    {id:'dr10',name:'Soft Drinks',desc:'Pepsi, 7UP, Mirinda, sparkling water, still water',price:12,emoji:'🥤',tags:[]},
+    {id:'dr11',name:'Jallab',desc:'Grape & rose water, pine nuts, raisins — Levantine classic',price:25,emoji:'🧊',tags:[]},
+    {id:'dr12',name:'Ayran',desc:'Chilled Turkish yogurt drink, lightly salted',price:18,emoji:'🥤',tags:[]},
+  ]
+};
+
+const ALL_ITEMS = Object.values(MENU_DB).flat();
+
+/* ─────────────── STATE ─────────────── */
+let busy = false;
+let cart = [];
+let context = {mode:null,step:0,data:{}};
+let chatHistory = [];
+const STORAGE_KEY = 'savora_chat_v1';
+
+/* ─────────────── UTILS ─────────────── */
+function $(sel){return document.querySelector(sel)}
+function getTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function fmtMoney(n){return 'AED '+n}
+
+function saveChat(){
+  const html = $('#chat').innerHTML;
+  localStorage.setItem(STORAGE_KEY, html);
+}
+function loadChat(){
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if(saved){
+    $('#chat').innerHTML = saved;
+    $('#chat').scrollTop = 99999;
+  }
+}
+function resetChat(){
+  if(!confirm('Start a new conversation?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  $('#chat').innerHTML = '<div class="date-divider"><span>Today</span></div>';
+  cart = []; updateCartUI(); context = {mode:null,step:0,data:{}};
+  setTimeout(()=>welcome(),300);
+}
+
+function showToast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ─────────────── RENDER MENU ─────────────── */
+function renderMenu(){
+  for(const [sec,items] of Object.entries(MENU_DB)){
+    const container = $(`#sec-${sec}`);
+    const header = `
+      <div class="section-header">
+        <span class="section-emoji">${sec==='italian'?'🍝':sec==='turkish'?'🥙':sec==='desi'?'🍛':sec==='chinese'?'🥢':sec==='pizza'?'🍕':sec==='steak'?'🥩':sec==='dessert'?'🍰':'🥤'}</span>
+        <span class="section-title">${sec.charAt(0).toUpperCase()+sec.slice(1)}${sec==='drinks'?'':' Kitchen'}</span>
+        <span class="section-count">${items.length} items</span>
+      </div>`;
+    const body = items.map(it=>{
+      const tags = it.tags.map(t=>`<span class="mtag ${t}">${t==='spicy'?'🌶 Spicy':t==='veg'?'🌿 Veg':t==='popular'?'⭐ Popular':t==='new'?'✨ New':'✨ Premium'}</span>`).join('');
+      return `
+      <div class="mitem" onclick="addToCart('${it.id}')" style="cursor:pointer">
+        <div class="mitem-emoji">${it.emoji}</div>
+        <div class="mitem-info">
+          <div class="mitem-name">${it.name}</div>
+          <div class="mitem-desc">${it.desc}</div>
+          <div class="mitem-tags">${tags}</div>
+        </div>
+        <div class="mitem-price">${fmtMoney(it.price)}</div>
+      </div>`;
+    }).join('');
+    container.innerHTML = header + body;
+  }
+}
+
+/* ─────────────── CHAT UI ─────────────── */
+function addBubble(text,type,extraHTML){
+  const row = document.createElement('div');
+  row.className = `msg-row ${type}`;
+
+  const bw = document.createElement('div');
+  bw.className = 'bubble-wrap';
+
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.innerHTML = text.replace(/\*(.*?)\*/g,'<strong>$1</strong>');
+
+  const tail = document.createElement('div');
+  tail.className = type==='bot'?'bubble-tail-bot':'bubble-tail-user';
+  b.appendChild(tail);
+
+  const t = document.createElement('div');
+  t.className = 'bubble-time';
+  if(type==='user') t.innerHTML = `${getTime()} <span class="tick">✓✓</span>`;
+  else t.textContent = getTime();
+  b.appendChild(t);
+
+  bw.appendChild(b);
+  if(extraHTML){
+    const ex = document.createElement('div');
+    ex.innerHTML = extraHTML;
+    bw.appendChild(ex);
+  }
+  row.appendChild(bw);
+  $('#chat').appendChild(row);
+  $('#chat').scrollTop = 99999;
+  saveChat();
+}
+
+function addChips(opts){
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.id = 'chip-row';
+  const cw = document.createElement('div');
+  cw.className = 'chips';
+  opts.forEach(o=>{
+    const c = document.createElement('button');
+    c.className = 'chip'; c.textContent = o;
+    c.onclick = ()=>{
+      const cr = $('#chip-row'); if(cr) cr.remove();
+      handleInput(o.replace(/^[^\w]+/,'').trim());
+    };
+    cw.appendChild(c);
+  });
+  row.appendChild(cw);
+  $('#chat').appendChild(row);
+  $('#chat').scrollTop = 99999;
+  saveChat();
+}
+
+function showTyping(){
+  const r = document.createElement('div'); r.className='typing-row'; r.id='typ';
+  r.innerHTML = '<div class="typing-bubble"><span></span><span></span><span></span></div>';
+  $('#chat').appendChild(r);
+  $('#chat').scrollTop = 99999;
+}
+function removeTyping(){
+  const t = $('#typ'); if(t) t.remove();
+}
+
+/* ─────────────── CART ─────────────── */
+function addToCart(id){
+  const item = ALL_ITEMS.find(x=>x.id===id);
+  if(!item) return;
+  const existing = cart.find(x=>x.id===id);
+  if(existing) existing.qty++;
+  else cart.push({...item,qty:1});
+  updateCartUI();
+  showToast(`Added ${item.name}`);
+  if($('#menuOverlay').classList.contains('open')){
+    // keep menu open but vibrate
+    navigator.vibrate?.(20);
+  }
+}
+
+function updateCartUI(){
+  const fab = $('#cartFab');
+  const badge = $('#cartBadge');
+  const totalQty = cart.reduce((a,b)=>a+b.qty,0);
+  if(totalQty>0){
+    fab.style.display = 'flex';
+    badge.textContent = totalQty;
+  } else {
+    fab.style.display = 'none';
+  }
+  renderCartPanel();
+}
+
+function renderCartPanel(){
+  const body = $('#cartBody');
+  const totalEl = $('#cartTotal');
+  const btn = $('#checkoutBtn');
+  if(cart.length===0){
+    body.innerHTML = '<div class="cart-empty">Your cart is empty<br>Tap items in the menu to add</div>';
+    totalEl.textContent = fmtMoney(0);
+    btn.disabled = true;
+    return;
+  }
+  let total = 0;
+  const html = cart.map(it=>{
+    total += it.price * it.qty;
+    return `
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${it.emoji} ${it.name}</div>
+        <div class="cart-item-price">${fmtMoney(it.price)} × ${it.qty}</div>
+      </div>
+      <div class="cart-item-qty">
+        <button class="qty-btn" onclick="changeQty('${it.id}',-1)">−</button>
+        <span style="font-size:13px">${it.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${it.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  body.innerHTML = html;
+  totalEl.textContent = fmtMoney(total);
+  btn.disabled = false;
+}
+
+function changeQty(id,delta){
+  const idx = cart.findIndex(x=>x.id===id);
+  if(idx===-1) return;
+  cart[idx].qty += delta;
+  if(cart[idx].qty<=0) cart.splice(idx,1);
+  updateCartUI();
+}
+
+function toggleCart(){
+  $('#cartPanel').classList.toggle('open');
+  $('#backdrop').classList.toggle('show');
+}
+
+function checkout(){
+  if(cart.length===0) return;
+  const total = cart.reduce((a,b)=>a+b.price*b.qty,0);
+  toggleCart();
+  const ref = 'SVR-'+Math.floor(10000+Math.random()*90000);
+  const itemsList = cart.map(x=>`• ${x.name} ×${x.qty}`).join('\n');
+  addBubble(`*Order Placed!* 🎉\n\n${itemsList}\n\n*Total:* ${fmtMoney(total)}\n*Ref:* ${ref}\n\nWe'll start preparing right away. Estimated ready in 25–35 minutes.`,`bot`);
+  cart = []; updateCartUI();
+  context = {mode:null,step:0,data:{}};
+}
+
+/* ─────────────── NLP & INTENTS ─────────────── */
+function matchIntent(text){
+  const lower = text.toLowerCase();
+
+  // Context overrides
+  if(context.mode==='reserve') return {intent:'reserve_flow',score:1};
+  if(context.mode==='order') return {intent:'order_flow',score:1};
+
+  const intents = [
+    {name:'menu',patterns:['menu','food','eat','what do you have','show me','what can i','what do you serve','catalog','dishes']},
+    {name:'reserve',patterns:['reserve','reservation','book','table','booking','seat','book a table','dinner for','lunch for']},
+    {name:'order',patterns:['order','i want','add','cart','checkout','get me','bring me','i would like','can i have']},
+    {name:'delivery',patterns:['deliver','delivery','talabat','noon food','careem','takeaway','takeout','bring home']},
+    {name:'hours',patterns:['hours','open','close','timing','when','what time','until']},
+    {name:'halal',patterns:['halal','pork','alcohol','haram','certified']},
+    {name:'location',patterns:['location','where','address','directions','map','parking','find you']},
+    {name:'price',patterns:['price','cost','how much','expensive','budget','cheap','pricing']},
+    {name:'event',patterns:['birthday','anniversary','celebration','private','special','event','party']},
+    {name:'dietary',patterns:['vegan','vegetarian','gluten','allergy','dietary','nut','allergic']},
+    {name:'wifi',patterns:['wifi','password','internet']},
+    {name:'contact',patterns:['contact','call','phone','speak','email','reach']},
+    {name:'offer',patterns:['offer','deal','discount','lunch','promotion','happy','special offer']},
+    {name:'about',patterns:['history','story','about','founded','since','who are','chef']},
+    {name:'cart_view',patterns:['view cart','show cart','my cart','what i ordered','check cart']},
+    {name:'cancel',patterns:['cancel','never mind','forget it','stop','abort']},
+  ];
+
+  for(const intent of intents){
+    if(intent.patterns.some(p=>lower.includes(p))) return {intent:intent.name,score:1};
+  }
+
+  // Menu category detection
+  for(const [sec,keys] of Object.entries({
+    italian:['italian','pasta','carbonara','risotto','branzino','osso','burrata','focaccia','tagliatelle'],
+    turkish:['turkish','kebab','iskender','meze','tandir','lahmacun','tavuk','pide','adana','shish'],
+    desi:['desi','biryani','butter chicken','karahi','seekh','nihari','dal','naan','tikka','indian','pakistani','kulfi'],
+    chinese:['chinese','dim sum','peking','chow mein','kung pao','mapo','mongolian','fried rice'],
+    pizza:['pizza','margherita','pepperoni','truffle','bbq','four cheese','seafood'],
+    steak:['steak','ribeye','wagyu','tenderloin','strip','lamb rack','salmon','grill'],
+    dessert:['dessert','sweet','kunafa','tiramisu','chocolate','baklava','kulfi','creme brulee','gulab','cheesecake','umm ali','mochi'],
+    drinks:['drink','juice','mocktail','coffee','tea','lassi','milkshake','ayran','jallab','lemonade','matcha','soft drink']
+  })){
+    if(keys.some(k=>lower.includes(k))) return {intent:'menu_section',section:sec,score:0.9};
+  }
+
+  // Item search
+  const itemMatch = ALL_ITEMS.find(it=>lower.includes(it.name.toLowerCase()) || it.keywords?.some(k=>lower.includes(k)));
+  if(itemMatch) return {intent:'item_detail',item:itemMatch,score:0.9};
+
+  return {intent:'fallback',score:0};
+}
+
+/* ─────────────── RESPONSE ENGINE ─────────────── */
+function getResponse(text){
+  const intent = matchIntent(text);
+  const lower = text.toLowerCase();
+
+  // Cancel any time
+  if(intent.intent==='cancel' && context.mode){
+    context = {mode:null,step:0,data:{}};
+    return {reply:'No problem — cancelled. What else can I help you with? 😊'};
+  }
+
+  // Reservation flow
+  if(context.mode==='reserve' || intent.intent==='reserve'){
+    return handleReservation(text, intent.intent==='reserve');
+  }
+
+  // Order flow
+  if(context.mode==='order' || intent.intent==='order'){
+    return handleOrder(text, intent.intent==='order');
+  }
+
+  switch(intent.intent){
+    case 'menu':
+    case 'menu_section':
+      const sec = intent.section || 'italian';
+      setTimeout(()=>openMenu(sec),400);
+      return {reply:'Here is our full menu! You can browse by category, and tap any item to add it to your cart. 🍽',chips:['🍝 Italian','🍛 Desi','🥩 Steaks','🍰 Desserts','🛒 View Cart']};
+
+    case 'item_detail':
+      const it = intent.item;
+      return {reply:`*${it.emoji} ${it.name}* — ${fmtMoney(it.price)}\n\n${it.desc}\n\nWould you like to add this to your order?`,chips:['✅ Add to Cart','📖 Full Menu','🛒 View Cart']};
+
+    case 'reserve':
+      return handleReservation(text,true);
+
+    case 'delivery':
+      return {reply:"Yes, we deliver across Dubai! 🛵\n\n📱 *Order via:*\n• Talabat — search *Savora Dubai*\n• Noon Food — search *Savora*\n• Careem Food — available too\n\n⏰ Delivery hours: 12PM – 11:30PM\n⏱ Estimated: 30–45 minutes\n💰 Minimum order: AED 80\n🎁 Free delivery over AED 150",chips:['🍽 Browse Menu','📅 Reserve Table']};
+
+    case 'hours':
+      return {reply:"Our opening hours ⏰\n\n*Mon – Thu:* 12:00 PM – 11:00 PM\n*Fri – Sat:* 12:00 PM – 12:00 AM\n*Sunday:* 1:00 PM – 11:00 PM\n\nKitchen closes 30 min before closing.\n\nWe're currently *OPEN* 🟢 — walk-ins welcome!",chips:['📅 Reserve Table','🍽 View Menu']};
+
+    case 'halal':
+      return {reply:"Yes — Savora Dubai is *100% Halal certified* ✅\n\nAll meat is sourced from Halal-certified suppliers. No pork or alcohol served on our premises.\n\nOur Halal certificate is displayed at the entrance and available on request."};
+
+    case 'location':
+      return {reply:"📍 *Savora Dubai*\nUnit G-14, Boulevard Plaza\nDowntown Dubai, near Dubai Mall\n\n🚇 Metro: Burj Khalifa/Dubai Mall station\n🅿️ Free valet parking available\n🗺 Google Maps: search *Savora Dubai*",chips:['📅 Reserve Table','🍽 View Menu']};
+
+    case 'price':
+      return {reply:"Our pricing 💰\n\n🍝 Italian: AED 28 – 165\n🥙 Turkish: AED 48 – 220\n🍛 Desi: AED 32 – 115\n🥢 Chinese: AED 52 – 165\n🍕 Pizza: AED 55 – 95\n🥩 Steaks: AED 115 – 285\n🍰 Desserts: AED 35 – 55\n🥤 Drinks: AED 12 – 38\n\n*Average for two:* AED 200 – 320\n*Weekday lunch set:* AED 95 per person",chips:['🍽 View Menu','📅 Reserve Table']};
+
+    case 'event':
+      return {reply:"We love making celebrations special! 🎂\n\n• Private dining room (up to 20 guests)\n• Custom cake arrangements (24hr notice)\n• Balloon & floral decorations\n• Dedicated server\n• Customised menu on request\n\n📞 Call: +971 4 XXX XXXX\n\nWhat's the occasion? I'll pass your details to our events team!",chips:['📅 Reserve Table','ℹ️ About Us']};
+
+    case 'dietary':
+      return {reply:"We cater to all dietary needs 🌿\n\n✅ Vegetarian options in every section\n✅ Vegan dishes available on request\n✅ Gluten-free options available\n✅ Full allergen info on menu\n\nPlease inform us of any allergies when reserving — our chef will personally ensure your safety.",chips:['🍽 View Menu','📅 Reserve Table']};
+
+    case 'wifi':
+      return {reply:"📶 *Free WiFi available!*\n\nNetwork: *Savora_Guest*\nPassword: *Savora2024*\n\nEnjoy! 😊"};
+
+    case 'contact':
+      return {reply:"📞 +971 4 XXX XXXX\n📧 hello@savoradubai.com\n📱 WhatsApp: +971 50 XXX XXXX\n\nOur team is available during opening hours."};
+
+    case 'offer':
+      return {reply:"Our special offers 🎉\n\n☀️ *Weekday Lunch Set*\nMon–Fri, 12PM–4PM\n2 courses: AED 95/person\n3 courses: AED 125/person\nIncludes a drink!\n\n👨‍👩‍👧 *Family Friday*\nKids eat free with 2 paying adults\n\n🎂 *Birthday Offer*\nComplimentary dessert — just show your ID!",chips:['🍽 View Menu','📅 Reserve Table']};
+
+    case 'about':
+      return {reply:"*About Savora Dubai* 🏆\n\nFounded in 2018 by Chef Marco Al-Hassan, Savora was born from one vision: to bring the world's finest cuisines under one roof in Dubai.\n\nOur chefs trained in Italy, Turkey, India and China. Today we serve 6 world cuisines nightly to guests from over 80 nationalities.\n\n🏆 Best Restaurant Dubai 2023\n🌍 6 World Cuisines\n✅ 100% Halal\n📍 Downtown Dubai since 2018",chips:['🍽 View Menu','📅 Reserve Table']};
+
+    case 'cart_view':
+      if(cart.length===0) return {reply:'Your cart is empty. Want to browse the menu? 🍽',chips:['🍽 View Menu']};
+      toggleCart();
+      return {reply:'Here is your current order. You can adjust quantities or checkout anytime!'};
+
+    default:
+      return {reply:"I'm here to help! 😊 You can ask me about our menu, reserve a table, check delivery options, or anything about Savora Dubai.\n\nTry saying *'Show me the menu'* or *'Book a table for 4 at 8pm'*.",chips:['🍽 View Full Menu','📅 Reserve Table','🛵 Delivery Info','🕐 Opening Hours']};
+  }
+}
+
+/* ─────────────── FLOWS ─────────────── */
+function handleReservation(text,isNew){
+  if(isNew && context.mode!=='reserve'){
+    context = {mode:'reserve',step:0,data:{}};
+    return {reply:"I'd love to help you reserve a table! 🎉\n\nHow many guests will be joining?"};
+  }
+  const lower = text.toLowerCase();
+  if(context.step===0){
+    const m = text.match(/\d+/);
+    context.data.guests = m ? parseInt(m[0]) : 2;
+    context.step = 1;
+    return {reply:`Perfect — *${context.data.guests} guests*! 👍\n\nWhich date? (Today, Tomorrow, or a specific date)`};
+  } else if(context.step===1){
+    context.data.date = lower.includes('tomorrow') ? 'Tomorrow' : lower.includes('today') ? 'Today' : text;
+    context.step = 2;
+    return {reply:`Great, *${context.data.date}* works!\n\nWhat time do you prefer?\n• 7:00 PM\n• 8:00 PM\n• 9:30 PM`};
+  } else if(context.step===2){
+    const tm = text.match(/\d{1,2}(?::\d{2})?\s*(?:pm|am)?/i);
+    context.data.time = tm ? tm[0].toUpperCase() : '8:00 PM';
+    context.step = 3;
+    return {reply:`And your name for the reservation?`};
+  } else {
+    context.data.name = text;
+    const ref = '#SVR-'+Math.floor(1000+Math.random()*9000);
+    const msg = `*Reservation Confirmed!* 🎉\n\n✅ *Name:* ${context.data.name}\n📅 *Date:* ${context.data.date}\n🕐 *Time:* ${context.data.time}\n👥 *Guests:* ${context.data.guests}\n🔖 *Ref:* ${ref}\n\nWe look forward to welcoming you! If you need to modify, call +971 4 XXX XXXX.`;
+    context = {mode:null,step:0,data:{}};
+    return {reply:msg,chips:['🍽 View Menu','🛵 Delivery Info']};
+  }
+}
+
+function handleOrder(text,isNew){
+  if(isNew && context.mode!=='order'){
+    context = {mode:'order',step:0,data:{}};
+    return {reply:"Let's build your order! 🛒\n\nYou can say things like:\n• *'Add Butter Chicken'* \n• *'2 Truffle Mushroom Pizza'* \n• *'Show me desserts'* \n\nWhat would you like?"};
+  }
+  const lower = text.toLowerCase();
+  // Extract quantity and item
+  const qtyMatch = text.match(/(\d+)\s+/);
+  const qty = qtyMatch ? parseInt(qtyMatch[1]) : 1;
+  const search = lower.replace(/\d+/g,'').replace(/add|get|please|i want|can i have/g,'').trim();
+
+  const item = ALL_ITEMS.find(it=>it.name.toLowerCase().includes(search) || search.includes(it.name.toLowerCase()));
+  if(item){
+    for(let i=0;i<qty;i++) addToCart(item.id);
+    return {reply:`Added *${item.emoji} ${item.name}* x${qty} to your cart! ✅\n\nCart total: ${fmtMoney(cart.reduce((a,b)=>a+b.price*b.qty,0))}`,chips:['🛒 View Cart','🍽 Add More','✅ Checkout']};
+  }
+  return {reply:"I couldn't find that exact item. Try naming it differently or browse the menu!",chips:['🍽 Browse Menu','🛒 View Cart']};
+}
+
+/* ─────────────── INPUT HANDLER ─────────────── */
+function handleInput(text){
+  if(busy) return;
+  busy = true;
+  addBubble(text,'user');
+  const cr = $('#chip-row'); if(cr) cr.remove();
+
+  showTyping();
+  const delay = 500 + Math.random()*400;
+  setTimeout(()=>{
+    removeTyping();
+    const r = getResponse(text);
+    if(r.reply) addBubble(r.reply,'bot');
+    if(r.chips) addChips(r.chips);
+    busy = false;
+  },delay);
+}
+
+function send(){
+  const v = $('#wa-inp').value.trim();
+  if(!v) return;
+  $('#wa-inp').value = '';
+  handleInput(v);
+}
+
+$('#wa-inp').addEventListener('keydown',e=>{if(e.key==='Enter') send()});
+
+/* ─────────────── MENU OVERLAY ─────────────── */
+function openMenu(section){
+  $('#menuOverlay').classList.add('open');
+  showSection(section||'italian');
+}
+function closeMenu(){
+  $('#menuOverlay').classList.remove('open');
+}
+function showSection(id,tabEl){
+  document.querySelectorAll('.menu-section').forEach(s=>s.classList.remove('visible'));
+  const sec = $(`#sec-${id}`);
+  if(sec) sec.classList.add('visible');
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  if(tabEl) tabEl.classList.add('active');
+  else{
+    const tabs = document.querySelectorAll('.mtab');
+    const secs = ['italian','turkish','desi','chinese','pizza','steak','dessert','drinks'];
+    const idx = secs.indexOf(id);
+    if(idx>=0 && tabs[idx]) tabs[idx].classList.add('active');
+  }
+  $('#menuBody').scrollTop = 0;
+}
+
+/* ─────────────── INIT ─────────────── */
+function welcome(){
+  addBubble(`*Ahlan wa sahlan!* Welcome to *Savora Dubai* 🍽\n\nI'm your AI dining concierge, available 24/7. I can help with our menu, table reservations, delivery, hours, and more.\n\nWhat can I do for you today?`,'bot');
+  setTimeout(()=>{
+    addChips(['🍽 View Full Menu','📅 Reserve Table','🛵 Delivery Info','🕐 Opening Hours','ℹ️ About Savora']);
+  },500);
+}
+
+renderMenu();
+loadChat();
+if($('#chat').children.length<=1) welcome();
+</script>
+</body>
+</html>
